@@ -1,6 +1,5 @@
 node_modules/
 dist/
-assets/
 *.local
 .DS_Store
 Thumbs.db

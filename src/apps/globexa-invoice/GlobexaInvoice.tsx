@@ -389,7 +389,25 @@ export function GlobexaInvoice() {
   const printInvoice = () => {
     setView("Preview");
     toast("Choose “Save as PDF” in the print dialog");
-    window.setTimeout(() => window.print(), 400);
+    window.setTimeout(async () => {
+      try {
+        const { Capacitor } = await import("@capacitor/core");
+        if (Capacitor.isNativePlatform()) {
+          const { Printer } = await import("@capgo/capacitor-printer");
+          await Printer.printWebView({
+            name: `${doc.number} — ${profile.business || "Invoice"}`,
+          });
+          return;
+        }
+      } catch {
+        // Capacitor not available or native print failed — fall back below.
+      }
+      try {
+        window.print();
+      } catch {
+        toast("Printing is not supported on this device", "error");
+      }
+    }, 400);
   };
 
   const shareInvoice = async () => {
@@ -400,6 +418,27 @@ export function GlobexaInvoice() {
       `Balance due ${fmt(totals.balanceDue)}`,
       `Due ${formatDate(doc.dueDate)}`,
     ].join("\n");
+    let nativeShared = false;
+    try {
+      const { Capacitor } = await import("@capacitor/core");
+      if (Capacitor.isNativePlatform()) {
+        const { Share } = await import("@capacitor/share");
+        try {
+          await Share.share({
+            title: `${doc.number} — ${profile.business}`,
+            text,
+            dialogTitle: "Share invoice",
+          });
+          nativeShared = true;
+        } catch {
+          // User cancelled or share failed — fall through to web/clipboard path.
+        }
+      }
+    } catch {
+      // Capacitor not available in this build — use web path.
+    }
+    if (nativeShared) return;
+
     const share = (
       navigator as Navigator & {
         share?: (data: { title: string; text: string }) => Promise<void>;
