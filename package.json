@@ -1,0 +1,25 @@
+{
+  "name": "globexa-invoice-generator",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Mobile-first invoice generator with saved company branding, multi-currency billing and currency-reactive tax rules.",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5307",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "preview": "vite preview --host 127.0.0.1 --port 4307",
+    "android:sync": "bun run build && npx cap sync android"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.11"
+  }
+}
