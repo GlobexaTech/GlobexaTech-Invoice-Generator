@@ -386,9 +386,31 @@ export function GlobexaInvoice() {
     toast("Line removed");
   };
 
+  const buildInvoiceHtml = () => {
+    const paper = document.getElementById("glx-paper");
+    if (!paper) return "";
+    const styles = Array.from(document.styleSheets)
+      .map((sheet) => {
+        try {
+          return Array.from(sheet.cssRules)
+            .map((rule) => rule.cssText)
+            .join("\n");
+        } catch {
+          return "";
+        }
+      })
+      .join("\n");
+    return `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>${styles}</style></head><body>${paper.outerHTML}</body></html>`;
+  };
+
+  const ensurePreview = async () => {
+    setView("Preview");
+    await new Promise((resolve) => window.setTimeout(resolve, 450));
+  };
+
   const printInvoice = () => {
     setView("Preview");
-    toast("Choose “Save as PDF” in the print dialog");
+    toast("Opening print…");
     window.setTimeout(async () => {
       try {
         const { Capacitor } = await import("@capacitor/core");
@@ -407,10 +429,91 @@ export function GlobexaInvoice() {
       } catch {
         toast("Printing is not supported on this device", "error");
       }
-    }, 400);
+    }, 450);
+  };
+
+  const savePdfInvoice = async () => {
+    await ensurePreview();
+    const html = buildInvoiceHtml();
+    if (!html) {
+      toast("Could not build the invoice", "error");
+      return;
+    }
+    const fileName = `${doc.number || "invoice"}.pdf`;
+    try {
+      const { Capacitor } = await import("@capacitor/core");
+      if (Capacitor.isNativePlatform()) {
+        const { PdfGenerator } = await import("@capgo/capacitor-pdf-generator");
+        const result = await PdfGenerator.fromData({
+          data: html,
+          documentSize: "A4",
+          orientation: "portrait",
+          type: "base64",
+          fileName,
+        });
+        if (result.type !== "base64") {
+          toast("Could not create the PDF", "error");
+          return;
+        }
+        const { Filesystem, Directory } = await import("@capacitor/filesystem");
+        await Filesystem.writeFile({
+          path: fileName,
+          data: result.base64,
+          directory: Directory.Documents,
+          recursive: true,
+        });
+        toast(`Saved ${fileName} to Documents`);
+        return;
+      }
+    } catch (error) {
+      toast(
+        error instanceof Error ? error.message : "Could not save the PDF",
+        "error",
+      );
+      return;
+    }
+    // Web fallback: use the browser print dialog (Save as PDF).
+    toast('Choose “Save as PDF” in the print dialog');
+    try {
+      window.print();
+    } catch {
+      toast("Saving PDF is not supported on this device", "error");
+    }
   };
 
   const shareInvoice = async () => {
+    await ensurePreview();
+    const html = buildInvoiceHtml();
+    const fileName = `${doc.number || "invoice"}.pdf`;
+    try {
+      const { Capacitor } = await import("@capacitor/core");
+      if (Capacitor.isNativePlatform() && html) {
+        try {
+          const { PdfGenerator } = await import("@capgo/capacitor-pdf-generator");
+          const result = await PdfGenerator.fromData({
+            data: html,
+            documentSize: "A4",
+            orientation: "portrait",
+            type: "share",
+            fileName,
+          });
+          if (result.type === "share") {
+            return;
+          }
+        } catch (error) {
+          toast(
+            error instanceof Error
+              ? error.message
+              : "Could not share the PDF",
+            "error",
+          );
+          return;
+        }
+      }
+    } catch {
+      // Capacitor not available in this build — use web path.
+    }
+
     const text = [
       `${profile.business || "Invoice"} · ${doc.number}`,
       `Bill to ${doc.clientName || "client"}`,
@@ -418,27 +521,6 @@ export function GlobexaInvoice() {
       `Balance due ${fmt(totals.balanceDue)}`,
       `Due ${formatDate(doc.dueDate)}`,
     ].join("\n");
-    let nativeShared = false;
-    try {
-      const { Capacitor } = await import("@capacitor/core");
-      if (Capacitor.isNativePlatform()) {
-        const { Share } = await import("@capacitor/share");
-        try {
-          await Share.share({
-            title: `${doc.number} — ${profile.business}`,
-            text,
-            dialogTitle: "Share invoice",
-          });
-          nativeShared = true;
-        } catch {
-          // User cancelled or share failed — fall through to web/clipboard path.
-        }
-      }
-    } catch {
-      // Capacitor not available in this build — use web path.
-    }
-    if (nativeShared) return;
-
     const share = (
       navigator as Navigator & {
         share?: (data: { title: string; text: string }) => Promise<void>;
@@ -1370,7 +1452,10 @@ export function GlobexaInvoice() {
             {view === "Preview" ? "Edit" : "Preview"}
           </button>
           <button type="button" className="btn" onClick={printInvoice}>
-            <Icon name="print" size={15} /> PDF
+            <Icon name="print" size={15} /> Print
+          </button>
+          <button type="button" className="btn" onClick={savePdfInvoice}>
+            <Icon name="file" size={15} /> Save PDF
           </button>
           <button
             type="button"

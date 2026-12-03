@@ -1,6 +1,6 @@
 {
   "name": "globexa-invoice-generator",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "description": "Mobile-first invoice generator with saved company branding, multi-currency billing and currency-reactive tax rules.",
@@ -13,7 +13,9 @@
   },
   "dependencies": {
     "@capacitor/core": "^9.0.0",
+    "@capacitor/filesystem": "^9.0.0",
     "@capacitor/share": "^9.0.2",
+    "@capgo/capacitor-pdf-generator": "^9.0.0",
     "@capgo/capacitor-printer": "^9.0.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"

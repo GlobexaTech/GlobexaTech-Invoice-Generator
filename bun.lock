@@ -6,7 +6,9 @@
       "name": "globexa-invoice-generator",
       "dependencies": {
         "@capacitor/core": "^9.0.0",
+        "@capacitor/filesystem": "^9.0.0",
         "@capacitor/share": "^9.0.2",
+        "@capgo/capacitor-pdf-generator": "^9.0.0",
         "@capgo/capacitor-printer": "^9.0.0",
         "react": "^18.3.1",
         "react-dom": "^18.3.1",
@@ -67,7 +69,13 @@
 
     "@capacitor/core": ["@capacitor/core@9.0.0", "", { "dependencies": { "tslib": "^2.1.0" } }, "sha512-LbXWyB/KpqpKUxabIkhEK7KRjkNXaX8IBwm5zQyCpDbL2FAS6XNGmfyoSl+X6Mg4+z5XUYJXWYO3GAVx5QZRMQ=="],
 
+    "@capacitor/filesystem": ["@capacitor/filesystem@9.0.0", "", { "dependencies": { "@capacitor/synapse": "^1.0.4" }, "peerDependencies": { "@capacitor/core": ">=9.0.0" } }, "sha512-+vyUuzuWFpBAhzOUF1AbfX4BqnUhRZBRrIDyYsBMjwoW9Y9PgJ/4RXDVQTm8pADasdvpGV6qF9jMJgSV+/GXCg=="],
+
     "@capacitor/share": ["@capacitor/share@9.0.2", "", { "peerDependencies": { "@capacitor/core": ">=9.0.0" } }, "sha512-xWbMyQNSSXX+FXGjJJoYClf86xFlVDjl40A6ucjJmK8h55eFwYA7DobuENOO2EGPYQwEHmPoMa/GFT1DlutAwg=="],
+
+    "@capacitor/synapse": ["@capacitor/synapse@1.0.4", "", {}, "sha512-/C1FUo8/OkKuAT4nCIu/34ny9siNHr9qtFezu4kxm6GY1wNFxrCFWjfYx5C1tUhVGz3fxBABegupkpjXvjCHrw=="],
+
+    "@capgo/capacitor-pdf-generator": ["@capgo/capacitor-pdf-generator@9.0.0", "", { "peerDependencies": { "@capacitor/core": "^9.0.0" } }, "sha512-NIKnhnQu3GfcoFW3byaW+wiCbczeQCSDa6aiZJcXrcFhdpsBpez68uLYFlIpXY5d/IAMsZIgqhgJJrjjBe9ywQ=="],
 
     "@capgo/capacitor-printer": ["@capgo/capacitor-printer@9.0.0", "", { "peerDependencies": { "@capacitor/core": "^9.0.0" } }, "sha512-NMMURcNzOAcrFcABRWUIugXKZnTLdAxqd8fOPD8SmMmRjK24hkGtFPo0LxlQeplxO2ILbVP3F8cK+D0sHkPzzA=="],
 
